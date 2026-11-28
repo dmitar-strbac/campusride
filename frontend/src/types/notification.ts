@@ -3,7 +3,9 @@ export type NotificationType =
   | 'BOOKING_ACCEPTED'
   | 'BOOKING_REJECTED'
   | 'BOOKING_CANCELLED'
-  | 'RIDE_CANCELLED';
+  | 'RIDE_CANCELLED'
+  | 'RIDE_COMPLETED'
+  | 'RATING_RECEIVED';
 
 export type AppNotification = {
   id: number;

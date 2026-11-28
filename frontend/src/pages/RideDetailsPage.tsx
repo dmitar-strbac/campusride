@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { bookingsApi, getApiErrorMessage } from '../api/bookingsApi';
 import { ridesApi } from '../api/ridesApi';
+import { CompleteRideButton } from '../components/rides/CompleteRideButton';
 import { useAuth } from '../context/useAuth';
+import { useNow } from '../hooks/useNow';
 import type { Booking } from '../types/booking';
 import type { Ride } from '../types/ride';
 
@@ -34,6 +36,7 @@ function StatusBadge({ status }: { status: string }) {
 export function RideDetailsPage() {
   const { id } = useParams();
   const { token, user } = useAuth();
+  const now = useNow();
 
   const [ride, setRide] = useState<Ride | null>(null);
   const [createdBooking, setCreatedBooking] = useState<Booking | null>(null);
@@ -46,24 +49,59 @@ export function RideDetailsPage() {
   const [showCancelModal, setShowCancelModal] = useState(false);
 
   useEffect(() => {
-    async function loadRide() {
-      if (!token || !id) {
-        setIsLoading(false);
-        return;
+    let active = true;
+
+    const timer = window.setTimeout(() => {
+      async function loadRide() {
+        setIsLoading(true);
+        setError('');
+        setSuccessMessage('');
+        setRide(null);
+        setCreatedBooking(null);
+        setRequestedSeats(1);
+        setShowCancelModal(false);
+
+        const rideId = Number(id);
+
+        if (!token || !Number.isSafeInteger(rideId) || rideId < 1) {
+          setError('Invalid ride link.');
+          setIsLoading(false);
+          return;
+        }
+
+        try {
+          const data = await ridesApi.getRide(rideId, token);
+
+          const myBookings =
+            data.driverId === user?.id ? [] : await bookingsApi.getMyBookings(token);
+
+          if (!active) return;
+
+          setRide(data);
+          setCreatedBooking(
+            myBookings.find(
+              (booking) =>
+                booking.rideId === rideId &&
+                (booking.status === 'PENDING' || booking.status === 'ACCEPTED'),
+            ) ?? null,
+          );
+        } catch (requestError: unknown) {
+          if (active) {
+            setError(getApiErrorMessage(requestError, 'Ride could not be loaded.'));
+          }
+        } finally {
+          if (active) setIsLoading(false);
+        }
       }
 
-      try {
-        const data = await ridesApi.getRide(Number(id), token);
-        setRide(data);
-      } catch (requestError) {
-        setError(getApiErrorMessage(requestError, 'Ride could not be loaded.'));
-      } finally {
-        setIsLoading(false);
-      }
-    }
+      void loadRide();
+    }, 0);
 
-    void loadRide();
-  }, [id, token]);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [id, token, user?.id]);
 
   async function handleCancel() {
     if (!token || !ride) {
@@ -77,6 +115,7 @@ export function RideDetailsPage() {
     try {
       const updated = await ridesApi.cancelRide(ride.id, token);
       setRide(updated);
+      setShowCancelModal(false);
       setSuccessMessage('Your ride has been cancelled.');
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Ride could not be cancelled.'));
@@ -141,9 +180,18 @@ export function RideDetailsPage() {
   }
 
   const isOwner = user?.id === ride.driverId;
+  const hasDeparted = new Date(ride.departureTime).getTime() <= now;
   const maxBookableSeats = Math.min(ride.availableSeats, 8);
+
   const canRequestBooking =
-    !isOwner && ride.status === 'ACTIVE' && ride.availableSeats > 0 && !createdBooking;
+    !isOwner &&
+    ride.status === 'ACTIVE' &&
+    !hasDeparted &&
+    ride.availableSeats > 0 &&
+    !createdBooking;
+
+  const canReview =
+    ride.status === 'COMPLETED' && (isOwner || createdBooking?.status === 'ACCEPTED');
 
   return (
     <main className="min-h-[calc(100vh-73px)] bg-[#060e1a] px-6 py-10">
@@ -194,7 +242,13 @@ export function RideDetailsPage() {
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-3">
-              <InfoCard title="Driver" value={ride.driverName} />
+              <Link
+                to={`/users/${ride.driverId}`}
+                className="block rounded-2xl transition hover:bg-blue-500/5"
+                aria-label={`View ${ride.driverName}'s profile`}
+              >
+                <InfoCard title="Driver · View profile" value={ride.driverName} />
+              </Link>
               <InfoCard title="Available seats" value={String(ride.availableSeats)} />
               <InfoCard title="Price per seat" value={`${ride.pricePerSeat} RSD`} />
             </div>
@@ -220,20 +274,38 @@ export function RideDetailsPage() {
               </div>
             )}
 
-            {isOwner && (
-              <div className="mt-8 flex flex-wrap gap-3">
-                {ride.status === 'ACTIVE' && (
-                  <button
-                    type="button"
-                    onClick={() => setShowCancelModal(true)}
-                    disabled={isCancelling}
-                    className="rounded-xl border border-red-500/20 bg-red-500/10 px-5 py-3 font-semibold text-red-400 transition hover:bg-red-500/20 hover:text-red-300 disabled:opacity-70"
-                  >
-                    {isCancelling ? 'Cancelling...' : 'Cancel ride'}
-                  </button>
-                )}
-              </div>
-            )}
+            <div className="mt-8 flex flex-wrap gap-3">
+              {isOwner && (
+                <CompleteRideButton
+                  ride={ride}
+                  onCompleted={(updated) => {
+                    setRide(updated);
+                    setError('');
+                    setSuccessMessage('Ride completed. You can now review your passengers.');
+                  }}
+                />
+              )}
+
+              {canReview && (
+                <Link
+                  to={`/rides/${ride.id}/ratings`}
+                  className="app-button-secondary border-amber-400/20 text-amber-200"
+                >
+                  {isOwner ? 'Review passengers' : 'Review your driver'}
+                </Link>
+              )}
+
+              {isOwner && ride.status === 'ACTIVE' && !hasDeparted && (
+                <button
+                  type="button"
+                  onClick={() => setShowCancelModal(true)}
+                  disabled={isCancelling}
+                  className="rounded-xl border border-red-500/20 bg-red-500/10 px-5 py-3 font-semibold text-red-400 transition hover:bg-red-500/20 disabled:opacity-70"
+                >
+                  {isCancelling ? 'Cancelling...' : 'Cancel ride'}
+                </button>
+              )}
+            </div>
           </div>
 
           <aside className="h-fit rounded-3xl border border-white/10 bg-[#0d1b2e] p-6 shadow-2xl">
@@ -285,11 +357,28 @@ export function RideDetailsPage() {
                   </svg>
                 </div>
 
-                <h2 className="mt-4 text-2xl font-bold text-white">Request sent</h2>
+                <h2 className="mt-4 text-2xl font-bold text-white">
+                  {ride.status === 'COMPLETED'
+                    ? 'Journey completed'
+                    : ride.status === 'CANCELLED'
+                      ? 'Ride cancelled'
+                      : createdBooking.status === 'ACCEPTED'
+                        ? 'Your seat is confirmed'
+                        : 'Request sent'}
+                </h2>
 
                 <p className="mt-3 text-sm leading-6 text-slate-400">
-                  {ride.driverName} will review your request for {createdBooking.requestedSeats}{' '}
-                  {createdBooking.requestedSeats === 1 ? 'seat' : 'seats'}.
+                  {ride.status === 'COMPLETED'
+                    ? createdBooking.status === 'ACCEPTED'
+                      ? 'You can now share your experience and review the driver.'
+                      : 'This journey ended without your request being accepted.'
+                    : ride.status === 'CANCELLED'
+                      ? 'The driver cancelled this journey.'
+                      : createdBooking.status === 'ACCEPTED'
+                        ? 'Your booking is accepted. Open the ride chat to coordinate pickup details.'
+                        : hasDeparted
+                          ? 'Departure time has passed and your request was not accepted.'
+                          : `${ride.driverName} will review your request for ${createdBooking.requestedSeats} seat(s).`}
                 </p>
 
                 <Link
@@ -299,11 +388,11 @@ export function RideDetailsPage() {
                   View my bookings
                 </Link>
               </>
-            ) : ride.status !== 'ACTIVE' ? (
+            ) : ride.status !== 'ACTIVE' || hasDeparted ? (
               <>
                 <h2 className="text-2xl font-bold text-white">Booking unavailable</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-400">
-                  This ride is no longer active and cannot receive new booking requests.
+                  This ride is closed for new booking requests.
                 </p>
               </>
             ) : ride.availableSeats === 0 ? (

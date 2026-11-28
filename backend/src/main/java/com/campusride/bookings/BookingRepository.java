@@ -40,10 +40,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
   @Query(
       """
-        select distinct b.passenger.id
-        from Booking b
-        where b.ride.id = :rideId and b.status = :status
-        """)
+            select distinct b.passenger.id
+            from Booking b
+            where b.ride.id = :rideId and b.status = :status
+            """)
   Set<Long> findPassengerIdsByRideIdAndStatus(
       @Param("rideId") Long rideId, @Param("status") BookingStatus status);
 
@@ -52,23 +52,24 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
   @Query(
       """
-        select distinct b.passenger
-        from Booking b
-        where b.ride.id = :rideId
-        and b.status = :status
-        order by b.passenger.id
-        """)
+            select distinct passenger
+            from Booking booking
+            join booking.passenger passenger
+            where booking.ride.id = :rideId
+            and booking.status = :status
+            order by passenger.id
+            """)
   List<User> findPassengersByRideIdAndStatus(
       @Param("rideId") Long rideId, @Param("status") BookingStatus status);
 
   @Query(
       """
-        select count(distinct b.ride.id)
-        from Booking b
-        where b.passenger.id = :passengerId
-        and b.status = :bookingStatus
-        and b.ride.status = :rideStatus
-        """)
+            select count(distinct b.ride.id)
+            from Booking b
+            where b.passenger.id = :passengerId
+            and b.status = :bookingStatus
+            and b.ride.status = :rideStatus
+            """)
   long countParticipatedRides(
       @Param("passengerId") Long passengerId,
       @Param("bookingStatus") BookingStatus bookingStatus,

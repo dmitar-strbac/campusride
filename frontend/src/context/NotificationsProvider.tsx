@@ -12,6 +12,8 @@ const TYPES = new Set([
   'BOOKING_REJECTED',
   'BOOKING_CANCELLED',
   'RIDE_CANCELLED',
+  'RIDE_COMPLETED',
+  'RATING_RECEIVED',
 ]);
 
 function isNotification(value: unknown): value is AppNotification {

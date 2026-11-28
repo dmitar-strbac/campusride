@@ -122,14 +122,16 @@ DB_PASSWORD=postgres
 
 ```bash
 cd backend
-./mvnw spring-boot:run   # .\mvnw.cmd spring-boot:run on Windows
+./mvnw spring-boot:run
 ```
+
+On Windows, use `.\mvnw.cmd spring-boot:run`.
 
 Flyway applies database migrations on startup.
 
 ### Frontend
 
-Copy `frontend/.env.example` to `frontend/.env`, then run:
+Copy `frontend/.env.example` to `frontend/.env`, then open a separate terminal at the repository root and run:
 
 ```bash
 cd frontend
@@ -165,8 +167,6 @@ The project follows automated code quality checks before every commit.
 - Prettier for frontend code formatting
 - Spotless (Google Java Format) for backend formatting
 - Git pre-commit hooks for automated quality checks
-- Docker Compose for local development
-- GitHub Actions CI for build and test automation
 
 Run the backend tests and verification checks:
 
@@ -193,7 +193,7 @@ npm run build
 - [x] Booking workflow
 - [x] Chat
 - [x] Notifications
-- [ ] Ratings
+- [x] Ratings
 - [ ] Maps
 - [ ] CI/CD
 - [ ] Deployment
