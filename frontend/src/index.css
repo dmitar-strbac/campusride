@@ -337,3 +337,55 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
     transform: none;
   }
 }
+
+@layer components {
+  .feature-page {
+    @apply min-h-[calc(100svh-65px)] bg-[#060e1a] px-5 py-8 sm:px-6 sm:py-10;
+  }
+
+  .feature-container {
+    @apply mx-auto max-w-6xl space-y-8;
+  }
+
+  .feature-card {
+    @apply rounded-3xl border border-white/10 bg-[#0d1b2e]
+      shadow-xl shadow-black/10;
+  }
+
+  .feature-eyebrow {
+    @apply text-sm font-semibold uppercase tracking-[0.25em] text-blue-400;
+  }
+
+  .feature-title {
+    @apply mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl;
+  }
+
+  .feature-error {
+    @apply rounded-xl border border-red-500/20 bg-red-500/10
+      px-4 py-3 text-sm leading-6 text-red-300;
+  }
+
+  .app-button-primary:disabled,
+  .app-button-secondary:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+.ride-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(5px);
+}
+
+.ride-card-actions > a,
+.ride-card-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}

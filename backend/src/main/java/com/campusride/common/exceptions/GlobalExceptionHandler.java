@@ -112,6 +112,34 @@ public class GlobalExceptionHandler {
     return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI());
   }
 
+  @ExceptionHandler(InvalidRideStateException.class)
+  public ResponseEntity<ErrorResponse> handleInvalidRideState(
+      InvalidRideStateException ex, HttpServletRequest request) {
+
+    return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
+  }
+
+  @ExceptionHandler(RatingAccessDeniedException.class)
+  public ResponseEntity<ErrorResponse> handleRatingAccessDenied(
+      RatingAccessDeniedException ex, HttpServletRequest request) {
+
+    return buildErrorResponse(HttpStatus.FORBIDDEN, ex.getMessage(), request.getRequestURI());
+  }
+
+  @ExceptionHandler(RatingConflictException.class)
+  public ResponseEntity<ErrorResponse> handleRatingConflict(
+      RatingConflictException ex, HttpServletRequest request) {
+
+    return buildErrorResponse(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
+  }
+
+  @ExceptionHandler(UserNotFoundException.class)
+  public ResponseEntity<ErrorResponse> handleUserNotFound(
+      UserNotFoundException ex, HttpServletRequest request) {
+
+    return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI());
+  }
+
   private ResponseEntity<ErrorResponse> buildErrorResponse(
       HttpStatus status, String message, String path) {
     ErrorResponse response =

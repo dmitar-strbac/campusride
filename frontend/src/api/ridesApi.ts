@@ -49,4 +49,10 @@ export const ridesApi = {
     const response = await apiClient.patch<Ride>(`/rides/${id}/cancel`, null, authHeader(token));
     return response.data;
   },
+
+  async completeRide(id: number, token: string): Promise<Ride> {
+    const response = await apiClient.patch<Ride>(`/rides/${id}/complete`, null, authHeader(token));
+
+    return response.data;
+  },
 };

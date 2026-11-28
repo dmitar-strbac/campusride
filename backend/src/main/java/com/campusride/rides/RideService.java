@@ -2,6 +2,7 @@ package com.campusride.rides;
 
 import com.campusride.bookings.BookingRepository;
 import com.campusride.bookings.BookingStatus;
+import com.campusride.common.exceptions.InvalidRideStateException;
 import com.campusride.common.exceptions.RideAccessDeniedException;
 import com.campusride.common.exceptions.RideAlreadyCancelledException;
 import com.campusride.common.exceptions.RideNotFoundException;
@@ -100,6 +101,14 @@ public class RideService {
       throw new RideAlreadyCancelledException();
     }
 
+    if (ride.getStatus() != RideStatus.ACTIVE) {
+      throw new InvalidRideStateException("Only active rides can be cancelled");
+    }
+
+    if (!ride.getDepartureTime().isAfter(LocalDateTime.now())) {
+      throw new InvalidRideStateException("Rides cannot be cancelled after departure");
+    }
+
     ride.setStatus(RideStatus.CANCELLED);
 
     RideResponse response = RideResponse.from(rideRepository.save(ride));
@@ -108,6 +117,38 @@ public class RideService {
         bookingRepository.findPassengerIdsByRideIdAndStatus(ride.getId(), BookingStatus.ACCEPTED)) {
       notificationEvents.publish(
           passengerId, NotificationType.RIDE_CANCELLED, ride, null, driver, null);
+    }
+
+    return response;
+  }
+
+  @Transactional
+  public RideResponse completeRide(Long id, User driver) {
+    Ride ride = rideRepository.findByIdForUpdate(id).orElseThrow(RideNotFoundException::new);
+
+    if (!ride.getDriver().getId().equals(driver.getId())) {
+      throw new RideAccessDeniedException();
+    }
+
+    if (ride.getStatus() != RideStatus.ACTIVE) {
+      throw new InvalidRideStateException("Only active rides can be completed");
+    }
+
+    LocalDateTime now = LocalDateTime.now();
+
+    if (ride.getDepartureTime().isAfter(now)) {
+      throw new InvalidRideStateException("Rides cannot be completed before departure");
+    }
+
+    ride.setStatus(RideStatus.COMPLETED);
+    ride.setCompletedAt(now);
+
+    RideResponse response = RideResponse.from(rideRepository.save(ride));
+
+    for (Long passengerId :
+        bookingRepository.findPassengerIdsByRideIdAndStatus(ride.getId(), BookingStatus.ACCEPTED)) {
+      notificationEvents.publish(
+          passengerId, NotificationType.RIDE_COMPLETED, ride, null, driver, null);
     }
 
     return response;

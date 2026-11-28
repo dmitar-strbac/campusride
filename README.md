@@ -1,138 +1,100 @@
+<div align="center">
+
 # 🚗 CampusRide
 
-> A full-stack student carpooling platform connecting university students traveling between cities through ride offers, bookings, real-time communication, and trusted community features.
+### Same direction. Better company.
 
-![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-brightgreen)
-![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+A student carpooling platform for finding rides, sharing costs, and connecting with fellow travelers.
 
----
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-## 📖 Overview
+[Features](#-features) · [Architecture](#architecture) · [Getting Started](#-getting-started) · [Roadmap](#-roadmap)
 
-CampusRide is a peer-to-peer carpooling platform built for university students traveling between cities.
-It enables students to publish ride offers, request available seats, communicate in real time, and build trust through a mutual rating system.
+</div>
 
----
+## 💡 About the Project
 
-## 💡 Why CampusRide?
+CampusRide helps university students organize shared intercity trips — from finding a ride and reserving seats to coordinating pickup details and reviewing the experience.
 
-Ride-sharing services such as Uber are not available in most parts of Serbia and the surrounding region. As a result, students typically organize intercity rides through Facebook groups or messaging apps.
+Instead of spreading ride offers, booking requests, and conversations across group posts and messaging apps, CampusRide brings the entire journey into one platform.
 
-CampusRide provides a dedicated platform where students can publish ride offers, request available seats, communicate in real time, and build trust through verified profiles and a mutual rating system.
-
----
+Built as a full-stack portfolio project, it combines a straightforward user experience with transactional booking workflows, real-time communication, and event-driven notifications.
 
 ## 📸 Preview
 
-> Screenshots will be added as the UI is implemented.
-
----
+> Screenshots and a short walkthrough will be added once the interface is finalized.
 
 ## ✨ Features
 
-- Publish ride offers between cities
-- Search available rides by destination and departure date
-- Request seats with driver approval workflow
-- Chat with drivers and passengers in real time
-- Receive instant booking and ride notifications
-- Track upcoming and completed rides from a personal dashboard
-- Rate fellow travelers to build a trusted student community
-- View ride routes on an interactive map
+|     | Feature          | What it offers                                                                      |
+| --- | ---------------- | ----------------------------------------------------------------------------------- |
+| 🔎  | Ride discovery   | Find trips by origin, destination, departure date, and available seats.             |
+| 🚗  | Ride management  | Publish offers, manage departures, and track completed or cancelled trips.          |
+| 🎟️  | Seat bookings    | Request seats and manage approvals, rejections, and cancellations.                  |
+| 💬  | Group chat       | Coordinate each ride with real-time messages, typing indicators, and unread counts. |
+| 🔔  | Notifications    | Stay informed about booking decisions and ride updates.                             |
+| 👤  | User profiles    | View traveler information, trip statistics, and community feedback.                 |
+| ⭐  | Mutual ratings   | Review drivers and passengers after completed rides.                                |
+| 🗺️  | Interactive maps | Explore ride routes and locations on a map.                                         |
 
----
+See the [roadmap](#-roadmap) for implementation progress.
+
+<a id="architecture"></a>
 
 ## 🏗️ Architecture
 
-The application follows a **Modular Monolith** architecture.
+CampusRide is designed as a **modular monolith**, with a React frontend and a Spring Boot backend organized around business domains.
 
-```
-┌─────────────────────────────────┐
-│         Frontend (React)        │
-└────────────────┬────────────────┘
-                 │
-        REST API + WebSocket
-                 │
-┌────────────────▼────────────────┐
-│           Spring Boot           │
-│  ┌───────┐  ┌────────────────┐  │
-│  │ Auth  │  │     Users      │  │
-│  ├───────┤  ├────────────────┤  │
-│  │ Rides │  │    Bookings    │  │
-│  ├───────┤  ├────────────────┤  │
-│  │ Chat  │  │ Notifications  │  │
-│  └───────┘  ├────────────────┤  │
-│             │    Ratings     │  │
-│             └────────────────┘  │
-│                                 │
-└───┬────────┬──────────┬─────────┘
-    │        │          │
-┌───▼──┐ ┌───▼───┐ ┌────▼─────┐
-│  PG  │ │ Redis │ │ RabbitMQ │
-└──────┘ └───────┘ └──────────┘
+```mermaid
+flowchart TD
+    frontend["React + TypeScript"]
+    backend["Spring Boot · Modular Monolith"]
+
+    frontend <-->|REST API · STOMP over WebSocket| backend
+
+    backend -->|Application data| postgres[("PostgreSQL")]
+    backend -->|Caching · Presence · Rate limiting| redis[("Redis")]
+    backend <-->|Asynchronous notifications| rabbit["RabbitMQ"]
 ```
 
-The backend follows a **Modular Monolith** architecture where each domain module owns its controllers, services, repositories, and entities.
+The backend is organized into **Auth**, **Users**, **Rides**, **Bookings**, **Chat**, **Notifications**, and **Ratings** modules, each grouping its related API and business logic.
 
-Asynchronous communication between modules is handled through **RabbitMQ** domain events, while **STOMP WebSockets** provide real-time chat and notifications.
-
-**Redis** is used for online presence detection, rate limiting, and temporary location caching.
-
----
+**PostgreSQL** stores persistent application data, **RabbitMQ** supports asynchronous notification processing, and **Redis** supports the caching and transient-state layer in the target architecture.
 
 ## 🔧 Technical Highlights
 
-- Atomic seat booking to prevent double reservations
-- Event-driven communication using RabbitMQ domain events
-- Real-time ride chat with STOMP WebSockets
-- Personal notification channel for each authenticated user
-- Redis-based online presence and temporary caching
-- Secure JWT authentication with role-based authorization
-- Dockerized local development environment
-
----
+- **Concurrent booking protection** — transactional seat allocation with pessimistic locking.
+- **Reliable notifications** — transactional outbox, publisher confirmations, and idempotent event processing.
+- **Real-time communication** — authenticated STOMP messaging with participant-level access checks.
+- **Backend-enforced permissions** — ownership and participation rules for rides, bookings, chat, and ratings.
+- **Database integrity** — versioned Flyway migrations and constraints protecting business invariants.
+- **Integration testing** — PostgreSQL-backed tests with Testcontainers, including concurrent booking scenarios.
+- **Consistent development tooling** — reproducible local infrastructure and automated code-quality checks.
 
 ## 🛠️ Tech Stack
 
-### Backend
-
-- Java 21
-- Spring Boot
-- Spring Security
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- RabbitMQ
-- Redis
-- STOMP WebSockets
-- Swagger/OpenAPI
-
-### Frontend
-
-- React
-- TypeScript
-- Tailwind CSS
-- React Router
-- Axios
-- Leaflet
-- SockJS
-- STOMP.js
-
-### DevOps
-
-- Docker
-- Docker Compose
-- GitHub Actions
-- Pre-commit Hooks
-- Spotless
-- ESLint
-- Prettier
-
----
+| Area                   | Technologies                                                      |
+| ---------------------- | ----------------------------------------------------------------- |
+| Backend                | Java 21, Spring Boot, Spring Security, Spring Data JPA, Hibernate |
+| Frontend               | React, TypeScript, Vite, Tailwind CSS, React Router               |
+| Data & Messaging       | PostgreSQL, Redis, RabbitMQ, STOMP over WebSocket                 |
+| Maps & API Clients     | Leaflet, Axios                                                    |
+| API & Migrations       | Swagger / OpenAPI, Flyway                                         |
+| Testing                | JUnit 5, Mockito, MockMvc, Testcontainers                         |
+| Development & Delivery | Docker Compose, GitHub Actions, Maven Wrapper, Git hooks          |
+| Code Quality           | Spotless, ESLint, Prettier                                        |
 
 ## 🚀 Getting Started
+
+### Prerequisites
+
+- Java 21
+- Node.js and npm
+- Docker with Docker Compose
 
 ### Clone
 
@@ -160,16 +122,20 @@ DB_PASSWORD=postgres
 
 ```bash
 cd backend
-./mvnw spring-boot:run   # .\mvnw.cmd spring-boot:run on Windows
+./mvnw spring-boot:run
 ```
+
+On Windows, use `.\mvnw.cmd spring-boot:run`.
 
 Flyway applies database migrations on startup.
 
 ### Frontend
 
+Copy `frontend/.env.example` to `frontend/.env`, then open a separate terminal at the repository root and run:
+
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -182,8 +148,6 @@ After starting the application:
 | Swagger UI          | http://localhost:8080/swagger-ui.html |
 | RabbitMQ Management | http://localhost:15672                |
 
----
-
 ## 📁 Project Structure
 
 ```
@@ -195,8 +159,6 @@ campusride
 └── README.md
 ```
 
----
-
 ## 🧪 Quality & Tooling
 
 The project follows automated code quality checks before every commit.
@@ -205,17 +167,23 @@ The project follows automated code quality checks before every commit.
 - Prettier for frontend code formatting
 - Spotless (Google Java Format) for backend formatting
 - Git pre-commit hooks for automated quality checks
-- Docker Compose for local development
-- GitHub Actions CI for build and test automation
 
 Run the backend tests and verification checks:
 
 ```bash
 cd backend
-./mvnw verify   # .\mvnw.cmd verify on Windows
+./mvnw verify
 ```
 
----
+On Windows, use `.\mvnw.cmd verify`.
+
+Run frontend checks from the repository root in a separate terminal:
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
 
 ## 📌 Roadmap
 
@@ -225,19 +193,15 @@ cd backend
 - [x] Booking workflow
 - [x] Chat
 - [x] Notifications
-- [ ] Ratings
+- [x] Ratings
 - [ ] Maps
 - [ ] CI/CD
 - [ ] Deployment
-
----
 
 ## 📄 License
 
 This project is licensed under the **MIT License**.
 See the `LICENSE` file for details.
-
----
 
 ## 👤 Author
 

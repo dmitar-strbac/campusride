@@ -11,6 +11,7 @@ export type Ride = {
   pricePerSeat: number;
   description?: string;
   status: RideStatus;
+  completedAt: string | null;
 };
 
 export type CreateRideRequest = {

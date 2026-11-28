@@ -13,10 +13,12 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { MyRidesPage } from './pages/MyRidesPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { RideBookingRequestsPage } from './pages/RideBookingRequestsPage';
 import { RideChatPage } from './pages/RideChatPage';
 import { RideDetailsPage } from './pages/RideDetailsPage';
+import { RideRatingsPage } from './pages/RideRatingsPage';
 import { RidesPage } from './pages/RidesPage';
 
 function SessionProviders({ children }: { children: ReactNode }) {
@@ -35,23 +37,6 @@ function App() {
       <AuthProvider>
         <SessionProviders>
           <Navbar />
-
-          <Route
-            path="*"
-            element={
-              <main className="flex min-h-[calc(100svh-65px)] items-center justify-center bg-[#060e1a] px-6">
-                <div className="text-center">
-                  <h1 className="text-2xl font-semibold text-white">Page not found</h1>
-
-                  <p className="mt-3 text-sm text-slate-400">This page does not exist.</p>
-
-                  <Link to="/" className="app-button-primary mt-6">
-                    Back to home
-                  </Link>
-                </div>
-              </main>
-            }
-          />
 
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -136,6 +121,50 @@ function App() {
                 <ProtectedRoute>
                   <ChatsPage />
                 </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/users/:userId"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/rides/:rideId/ratings"
+              element={
+                <ProtectedRoute>
+                  <RideRatingsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="*"
+              element={
+                <main className="flex min-h-[calc(100svh-65px)] items-center justify-center bg-[#060e1a] px-6">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-semibold text-white">Page not found</h1>
+
+                    <p className="mt-3 text-sm text-slate-400">This page does not exist.</p>
+
+                    <Link to="/" className="app-button-primary mt-6">
+                      Back to home
+                    </Link>
+                  </div>
+                </main>
               }
             />
           </Routes>

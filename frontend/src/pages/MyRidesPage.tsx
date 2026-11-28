@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ridesApi } from '../api/ridesApi';
+import { CompleteRideButton } from '../components/rides/CompleteRideButton';
 import { useAuth } from '../context/useAuth';
+import { useNow } from '../hooks/useNow';
 import type { Ride } from '../types/ride';
 
 function formatDate(value: string) {
@@ -28,6 +30,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export function MyRidesPage() {
   const { token } = useAuth();
+  const now = useNow();
 
   const [rides, setRides] = useState<Ride[]>([]);
   const [error, setError] = useState('');
@@ -207,7 +210,7 @@ export function MyRidesPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="ride-card-actions flex flex-wrap items-center gap-3">
                     <Link
                       to={`/rides/${ride.id}/bookings`}
                       className="rounded-xl bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-300 transition hover:bg-blue-500/20 hover:text-blue-200"
@@ -221,7 +224,27 @@ export function MyRidesPage() {
                     >
                       Details
                     </Link>
-                    {ride.status === 'ACTIVE' && (
+
+                    <CompleteRideButton
+                      ride={ride}
+                      onCompleted={(updated) => {
+                        setRides((current) =>
+                          current.map((item) => (item.id === updated.id ? updated : item)),
+                        );
+                        setError('');
+                        setSuccessMessage('Ride completed. You can now review your passengers.');
+                      }}
+                    />
+
+                    {ride.status === 'COMPLETED' && (
+                      <Link
+                        to={`/rides/${ride.id}/ratings`}
+                        className="app-button-secondary border-amber-400/20 text-amber-200"
+                      >
+                        Review passengers
+                      </Link>
+                    )}
+                    {ride.status === 'ACTIVE' && new Date(ride.departureTime).getTime() > now && (
                       <button
                         onClick={() => {
                           setError('');

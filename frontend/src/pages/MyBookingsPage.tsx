@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { bookingsApi, getApiErrorMessage } from '../api/bookingsApi';
 import { useAuth } from '../context/useAuth';
+import { useNow } from '../hooks/useNow';
 import type { Booking, BookingStatus } from '../types/booking';
 
 function formatDate(value: string) {
@@ -43,7 +44,7 @@ export function MyBookingsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [processingBookingId, setProcessingBookingId] = useState<number | null>(null);
   const [bookingToCancel, setBookingToCancel] = useState<Booking | null>(null);
-  const [currentTime] = useState(() => Date.now());
+  const currentTime = useNow();
 
   useEffect(() => {
     async function loadBookings() {
@@ -189,6 +190,7 @@ export function MyBookingsPage() {
           ) : (
             bookings.map((booking) => {
               const canCancel =
+                booking.rideStatus === 'ACTIVE' &&
                 (booking.status === 'PENDING' || booking.status === 'ACCEPTED') &&
                 new Date(booking.departureTime).getTime() > currentTime;
 
@@ -243,7 +245,12 @@ export function MyBookingsPage() {
                     </div>
 
                     <div className="mt-6 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-3">
-                      <DetailItem label="Driver" value={booking.driverName} />
+                      <Link
+                        to={`/users/${booking.driverId}`}
+                        className="rounded-lg transition hover:text-blue-300"
+                      >
+                        <DetailItem label="Driver · View profile" value={booking.driverName} />
+                      </Link>
                       <DetailItem label="Requested seats" value={String(booking.requestedSeats)} />
                       <DetailItem label="Ride status" value={booking.rideStatus.toLowerCase()} />
                     </div>
@@ -263,6 +270,15 @@ export function MyBookingsPage() {
                         >
                           <MessageCircle size={17} strokeWidth={1.8} />
                           Chat
+                        </Link>
+                      )}
+
+                      {booking.status === 'ACCEPTED' && booking.rideStatus === 'COMPLETED' && (
+                        <Link
+                          to={`/rides/${booking.rideId}/ratings`}
+                          className="app-button-secondary border-amber-400/20 text-amber-200"
+                        >
+                          Review your driver
                         </Link>
                       )}
 
