@@ -1,4 +1,12 @@
-import { CalendarX2, CheckCheck, CircleX, TicketCheck, UserMinus } from 'lucide-react';
+import {
+  CalendarX2,
+  CheckCheck,
+  CheckCircle2,
+  CircleX,
+  Star,
+  TicketCheck,
+  UserMinus,
+} from 'lucide-react';
 import type { AppNotification } from '../../types/notification';
 
 export function notificationPresentation(item: AppNotification) {
@@ -58,6 +66,28 @@ export function notificationPresentation(item: AppNotification) {
         icon: CalendarX2,
         color: 'text-rose-300',
         background: 'bg-rose-500/15',
+      };
+
+    case 'RIDE_COMPLETED':
+      return {
+        title: 'Journey completed',
+        description: 'Your ride is complete. Share your experience with the driver.',
+        action: 'Review your ride',
+        href: `/rides/${item.rideId}/ratings`,
+        icon: CheckCircle2,
+        color: 'text-emerald-300',
+        background: 'bg-emerald-500/15',
+      };
+
+    case 'RATING_RECEIVED':
+      return {
+        title: 'New traveler review',
+        description: `${actor} left you a review.`,
+        action: 'View your profile',
+        href: '/profile',
+        icon: Star,
+        color: 'text-amber-300',
+        background: 'bg-amber-500/15',
       };
   }
 }

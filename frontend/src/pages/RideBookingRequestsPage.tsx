@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { bookingsApi, getApiErrorMessage } from '../api/bookingsApi';
 import { ridesApi } from '../api/ridesApi';
 import { useAuth } from '../context/useAuth';
+import { useNow } from '../hooks/useNow';
 import type { Booking, BookingStatus } from '../types/booking';
 import type { Ride } from '../types/ride';
 
@@ -38,6 +39,7 @@ function StatusBadge({ status }: { status: BookingStatus }) {
 export function RideBookingRequestsPage() {
   const { rideId } = useParams();
   const { token } = useAuth();
+  const now = useNow();
 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [error, setError] = useState('');
@@ -75,9 +77,13 @@ export function RideBookingRequestsPage() {
     void loadRequests();
   }, [rideId, token]);
 
+  const canManageRequests =
+    ride?.status === 'ACTIVE' && new Date(ride.departureTime).getTime() > now;
+
   const pendingCount = useMemo(
-    () => bookings.filter((booking) => booking.status === 'PENDING').length,
-    [bookings],
+    () =>
+      canManageRequests ? bookings.filter((booking) => booking.status === 'PENDING').length : 0,
+    [bookings, canManageRequests],
   );
 
   async function handleAction(bookingId: number, action: 'accept' | 'reject') {
@@ -100,6 +106,10 @@ export function RideBookingRequestsPage() {
           if (booking.id === bookingId) {
             return updated;
           }
+
+          setRide((current) =>
+            current ? { ...current, availableSeats: updated.availableSeats } : current,
+          );
 
           if (action === 'accept') {
             return {
@@ -243,7 +253,14 @@ export function RideBookingRequestsPage() {
 
                     <div>
                       <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="text-xl font-bold text-white">{booking.passengerName}</h2>
+                        <h2 className="text-xl font-bold text-white">
+                          <Link
+                            to={`/users/${booking.passengerId}`}
+                            className="transition hover:text-blue-300"
+                          >
+                            {booking.passengerName}
+                          </Link>
+                        </h2>
                         <StatusBadge status={booking.status} />
                       </div>
 
@@ -268,7 +285,16 @@ export function RideBookingRequestsPage() {
                       </p>
                     </div>
 
-                    {booking.status === 'PENDING' && (
+                    {ride?.status === 'COMPLETED' && booking.status === 'ACCEPTED' && (
+                      <Link
+                        to={`/rides/${ride.id}/ratings`}
+                        className="app-button-secondary border-amber-400/20 text-amber-200"
+                      >
+                        Review passengers
+                      </Link>
+                    )}
+
+                    {booking.status === 'PENDING' && canManageRequests && (
                       <>
                         <button
                           type="button"

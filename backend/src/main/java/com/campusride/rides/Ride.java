@@ -65,6 +65,8 @@ public class Ride {
   @Column(nullable = false)
   private LocalDateTime updatedAt;
 
+  private LocalDateTime completedAt;
+
   @PrePersist
   void onCreate() {
     createdAt = LocalDateTime.now();

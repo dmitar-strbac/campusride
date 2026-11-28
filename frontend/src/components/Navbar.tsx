@@ -99,14 +99,16 @@ export function Navbar() {
               <NotificationBell />
 
               <div
-                className="flex items-center gap-1 rounded-xl p-1 transition"
-                aria-expanded={dropdownOpen}
+                className="relative flex items-center gap-1 rounded-xl p-1 transition"
                 ref={dropdownRef}
               >
                 <button
                   onClick={() => setDropdownOpen((prev) => !prev)}
                   className="flex items-center gap-2 rounded-xl pl-1 pr-3 py-1 transition hover:bg-white/10"
                   aria-label="Open user menu"
+                  type="button"
+                  aria-expanded={dropdownOpen}
+                  aria-controls="user-dropdown"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">
                     {getInitials(user.firstName, user.lastName)}
@@ -125,7 +127,10 @@ export function Navbar() {
                 </button>
 
                 {dropdownOpen && (
-                  <div className="notification-enter absolute right-0 top-12 z-50 w-52 rounded-2xl border border-white/10 bg-[#0d1b2e] py-1 shadow-xl">
+                  <div
+                    className="notification-enter absolute right-0 top-12 z-50 w-52 rounded-2xl border border-white/10 bg-[#0d1b2e] py-1 shadow-xl"
+                    id="user-dropdown"
+                  >
                     <div className="border-b border-white/10 px-4 py-3">
                       <p className="text-sm font-semibold text-white">
                         {user.firstName} {user.lastName}

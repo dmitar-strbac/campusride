@@ -15,7 +15,8 @@ public record RideResponse(
     Integer availableSeats,
     BigDecimal pricePerSeat,
     String description,
-    RideStatus status) {
+    RideStatus status,
+    LocalDateTime completedAt) {
 
   public static RideResponse from(Ride ride) {
     return new RideResponse(
@@ -28,6 +29,7 @@ public record RideResponse(
         ride.getAvailableSeats(),
         ride.getPricePerSeat(),
         ride.getDescription(),
-        ride.getStatus());
+        ride.getStatus(),
+        ride.getCompletedAt());
   }
 }

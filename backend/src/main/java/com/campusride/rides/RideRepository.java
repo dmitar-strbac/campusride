@@ -47,4 +47,6 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select r from Ride r where r.id = :id")
   Optional<Ride> findByIdForUpdate(@Param("id") Long id);
+
+  long countByDriverIdAndStatus(Long driverId, RideStatus status);
 }
