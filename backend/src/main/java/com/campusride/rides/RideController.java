@@ -63,4 +63,11 @@ public class RideController {
   public RideResponse cancelRide(@PathVariable Long id, @AuthenticationPrincipal User user) {
     return rideService.cancelRide(id, user);
   }
+
+  @Operation(summary = "Complete a ride after departure")
+  @PatchMapping("/{id}/complete")
+  public RideResponse completeRide(@PathVariable Long id, @AuthenticationPrincipal User user) {
+
+    return rideService.completeRide(id, user);
+  }
 }

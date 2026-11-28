@@ -119,6 +119,7 @@ class RideControllerTest {
         3,
         BigDecimal.valueOf(1200),
         "Leaving from campus",
-        RideStatus.ACTIVE);
+        RideStatus.ACTIVE,
+        null);
   }
 }
